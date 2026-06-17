@@ -27,6 +27,7 @@ def get_abs_path(section, key, fallback=None):
 
 SAMPLES_DIR = get_abs_path('Paths', 'samples_dir')
 OUTPUT_DIR = get_abs_path('Paths', 'output_dir')
+REPORTS_DIR = get_abs_path('Paths', 'reports_dir', fallback=os.path.join(config_dir, 'reports'))
 GHIDRA_PATH = get_abs_path('Paths', 'ghidra_path')
 SCRIPTS_DIR = get_abs_path('Paths', 'scripts_dir')
 TEMP_PROJECT_DIR = get_abs_path('Paths', 'temp_ghidra_dir')
@@ -124,7 +125,9 @@ def get_pe_info(file_path):
 
 def decompile_file(file_path, md5):
     """Calls Ghidra headless analyzer."""
-    output_file = os.path.join(OUTPUT_DIR, f"{md5}.c")
+    target_dir = os.path.join(REPORTS_DIR, md5.lower())
+    os.makedirs(target_dir, exist_ok=True)
+    output_file = os.path.join(target_dir, f"{md5.lower()}.c")
     
     # Ensure output directory exists
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -184,7 +187,9 @@ def decompile_file(file_path, md5):
 
 def decompile_dotnet(file_path, md5):
     """Calls the external decompile_dotnet.py script for .NET binaries."""
-    output_file = os.path.join(OUTPUT_DIR, f"{md5}.c")
+    target_dir = os.path.join(REPORTS_DIR, md5.lower())
+    os.makedirs(target_dir, exist_ok=True)
+    output_file = os.path.join(target_dir, f"{md5.lower()}.c")
     
     # Ensure output directory exists (though the script does this too, it's safe)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -269,9 +274,9 @@ def main():
             if not md5: continue
             
             # 3. Check if already exists
-            output_path = os.path.join(OUTPUT_DIR, f"{md5}.c")
+            output_path = os.path.join(REPORTS_DIR, md5.lower(), f"{md5.lower()}.c")
             if os.path.exists(output_path):
-                print(f"    [*] Skipping: Output {md5}.c already exists.", flush=True)
+                print(f"    [*] Skipping: Output {md5.lower()}.c already exists.", flush=True)
                 files_skipped_exists += 1
                 continue
 
