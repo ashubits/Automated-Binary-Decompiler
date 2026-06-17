@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+tools/
+temp_ghidra_proj/
+temp_dnspy_out/
+logs/
+*.log

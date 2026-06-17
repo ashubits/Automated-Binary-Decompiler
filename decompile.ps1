@@ -1,0 +1,1 @@
+Get-ChildItem -Path .\samples -File | ForEach-Object { $md5 = (Get-FileHash $_.FullName -Algorithm MD5).Hash; .\ghidra_12.0.4_PUBLIC\support\analyzeHeadless.bat . tempProj -import $_.FullName -scriptPath .\scripts -postScript DecompileAll.java ".\output\$($md5).c" -deleteProject }
